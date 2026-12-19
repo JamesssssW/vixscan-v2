@@ -1,0 +1,49 @@
+name: VIXSCAN v2 Dual-Track
+
+on:
+  workflow_dispatch:
+    inputs:
+      force_mode:
+        description: "手動測試模式 (留空=按美東時間自動分流, EOD=強制尾盤日報, INTRADAY=盤中測試)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vixscan-v2-state
+  cancel-in-progress: false
+
+jobs:
+  run-vixscan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run VIXSCAN v2
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          FORCE_MODE: ${{ github.event.inputs.force_mode }}
+        run: python vixscan_v2.py
+
+      - name: Commit state & history logs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for f in state.json iv_history.json vixscan_log.csv; do
+            [ -f "$f" ] && git add "$f"
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update vixscan state and logs"
+            git push
+          fi
