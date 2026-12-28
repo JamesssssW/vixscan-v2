@@ -5,6 +5,8 @@
     "max_vix_lv": 0,
     "max_score_lv": 0,
     "stage2_sent": false,
-    "opt_keys": []
+    "opt_keys": [
+      "NVDA:2027-01-15:142.0"
+    ]
   }
 }
