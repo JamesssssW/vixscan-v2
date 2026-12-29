@@ -17,12 +17,17 @@ import yfinance as yf
 ATTACK_LIST = [
     "NVDA", "MU", "META", "TSLA",
     "AMD", "AVGO", "PLTR", "NFLX", "COIN", "MSTR",
-]  # 高波動 AI / 成長 / 加密進攻組
+    "TSM", "ORCL", "MRVL", "INTC", "SNDK", "HOOD", "BABA",
+]  # 高波動 AI / 半導體 / 成長 / 加密進攻組
 DEFENSE_LIST = [
     "AAPL", "AMZN", "JPM", "WMT",
     "MSFT", "GOOGL", "BAC", "XOM", "LLY", "COST",
-]  # 壓艙石 / 板塊防守組
-WATCHLIST = ATTACK_LIST + DEFENSE_LIST
+    "PFE", "F", "NOK",
+]  # 壓艙石 / 板塊防守輪動組
+ETF_LIST = [
+    "SPY", "QQQ", "IWM", "GLD", "XLF",
+]  # 主流大市與商品／板塊 ETF 期權組
+WATCHLIST = ATTACK_LIST + DEFENSE_LIST + ETF_LIST
 
 WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "")
 FORCE_MODE = os.getenv("FORCE_MODE", "").upper()   # 手動測試可設 "EOD" 或 "INTRADAY"
@@ -417,8 +422,8 @@ def scan_option(ticker: str, iv_hist: dict) -> dict:
             & (calls["notional"] >= MIN_NOTIONAL_USD)
         ].sort_values("notional", ascending=False)
 
-        # 業績日標籤
-        earn_days = get_earnings_days(tk)
+        # 業績日標籤（ETF 無業績日，跳過查詢以減少 API 請求與 404 雜訊）
+        earn_days = None if ticker in ETF_LIST else get_earnings_days(tk)
         earn_tag = f" 📅[業績{earn_days}日]" if earn_days is not None else ""
 
         # IV 水位判斷（優先用自建歷史 IVP，不足 20 日改用 HV30）
@@ -494,6 +499,7 @@ def send_discord(mode: str, macro: dict, opt_results: list[dict], reasons: list[
 
     attack_lines = [r["line"] for r in opt_results if r["ticker"] in ATTACK_LIST]
     defense_lines = [r["line"] for r in opt_results if r["ticker"] in DEFENSE_LIST]
+    etf_lines = [r["line"] for r in opt_results if r["ticker"] in ETF_LIST]
 
     mode_badge = "📌 尾盤固定日報" if mode == "EOD" else f"⚡ 盤中異動觸發（{' / '.join(reasons)}）"
 
@@ -507,8 +513,9 @@ def send_discord(mode: str, macro: dict, opt_results: list[dict], reasons: list[
         f"**VIX 訊號**：{macro['vix_sig']}\n"
         f"**大市背馳**：{macro['mkt_div']}\n"
         f"**科技背馳**：{macro['tech_div']}\n\n"
-        f"🎯 **AI／高波動／加密進攻組（單一 Strike ≥ $250k）**\n" + "\n".join(attack_lines) + "\n\n"
-        f"🛡️ **大市壓艙石／板塊防守輪動組**\n" + "\n".join(defense_lines)
+        f"🎯 **AI／高波動／成長進攻組（單一 Strike ≥ $250k）**\n" + "\n".join(attack_lines) + "\n\n"
+        f"🛡️ **大市壓艙石／板塊防守輪動組**\n" + "\n".join(defense_lines) + "\n\n"
+        f"📦 **主流大市與商品／板塊 ETF 組**\n" + "\n".join(etf_lines)
     )
 
     payload = {
