@@ -1,12 +1,12 @@
 {
   "armed_dates": [],
   "intraday": {
-    "date": "2026-12-28",
+    "date": "2026-12-29",
     "max_vix_lv": 0,
     "max_score_lv": 0,
     "stage2_sent": false,
     "opt_keys": [
-      "NVDA:2027-01-15:142.0"
+      "INTC:2027-01-15:62.0"
     ]
   }
 }
