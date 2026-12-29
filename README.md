@@ -83,7 +83,7 @@ vixscan-v2/
   * 見到 `[滯後]` 代表 Yahoo 尚未更新當日收盤數據，僅供參考。
 
 ### 第 3 步：看「個股期權名單」與策略工具選擇
-* **分層對照**：**AI／高波動進攻組**（`NVDA / MU / META / TSLA`） vs **大市壓艙石／防守組**（`AAPL / AMZN / JPM / WMT`），區分屬於科技輪動還是全面恐慌。
+* **分層對照**：**AI／高波動／加密進攻組**（`NVDA / MU / META / TSLA / AMD / AVGO / PLTR / NFLX / COIN / MSTR`） vs **大市壓艙石／板塊防守組**（`AAPL / AMZN / JPM / WMT / MSFT / GOOGL / BAC / XOM / LLY / COST`），區分屬於科技輪動、題材波動還是全面恐慌。
 * **方向輔助**：大單掃 Call 會結合正股當日收盤位置（CLV）提示 `偏主買突破` 或 `疑壓頂沽Call`，並附帶 `25-Delta Skew` 參考；見到 `📅[業績X日]` 屬正常事件定價，切忌當異常去裸賣。
 * **避開 IV Crush 鐵律**：當大市處於極端恐慌、個股 `IVP >= 75%` 時，**切忌盲目追買貴價短期單邊 Call**；優先使用 **Short Put、Bull Put Credit Spread、Bull Call Spread 或直接買正股**，同時賺取方向反彈與 IV 回落。
 * **歷史數據累積**：`iv_history.json` 在樣本數 `n < 20` 之前會自動以 `HV30` 替代對比；累積滿 20 日後自動啟用真實 `IVP`。

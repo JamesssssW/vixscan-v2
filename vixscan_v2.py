@@ -14,8 +14,14 @@ import requests
 import yfinance as yf
 
 # ================= 設定區 =================
-ATTACK_LIST = ["NVDA", "MU", "META", "TSLA"]       # 高波動 AI / 進攻組
-DEFENSE_LIST = ["AAPL", "AMZN", "JPM", "WMT"]      # 壓艙石 / 防守組
+ATTACK_LIST = [
+    "NVDA", "MU", "META", "TSLA",
+    "AMD", "AVGO", "PLTR", "NFLX", "COIN", "MSTR",
+]  # 高波動 AI / 成長 / 加密進攻組
+DEFENSE_LIST = [
+    "AAPL", "AMZN", "JPM", "WMT",
+    "MSFT", "GOOGL", "BAC", "XOM", "LLY", "COST",
+]  # 壓艙石 / 板塊防守組
 WATCHLIST = ATTACK_LIST + DEFENSE_LIST
 
 WEBHOOK_URL = os.getenv("DISCORD_WEBHOOK_URL", "")
@@ -501,8 +507,8 @@ def send_discord(mode: str, macro: dict, opt_results: list[dict], reasons: list[
         f"**VIX 訊號**：{macro['vix_sig']}\n"
         f"**大市背馳**：{macro['mkt_div']}\n"
         f"**科技背馳**：{macro['tech_div']}\n\n"
-        f"🎯 **AI／高波動進攻組（單一 Strike ≥ $250k）**\n" + "\n".join(attack_lines) + "\n\n"
-        f"🛡️ **大市壓艙石／防守輪動組**\n" + "\n".join(defense_lines)
+        f"🎯 **AI／高波動／加密進攻組（單一 Strike ≥ $250k）**\n" + "\n".join(attack_lines) + "\n\n"
+        f"🛡️ **大市壓艙石／板塊防守輪動組**\n" + "\n".join(defense_lines)
     )
 
     payload = {
