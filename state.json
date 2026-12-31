@@ -5,6 +5,9 @@
     "max_vix_lv": 0,
     "max_score_lv": 0,
     "stage2_sent": false,
-    "opt_keys": []
+    "opt_keys": [
+      "INTC:2027-01-15:59.0",
+      "BAC:2027-01-15:47.5"
+    ]
   }
 }
